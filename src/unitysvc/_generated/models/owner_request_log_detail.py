@@ -16,15 +16,15 @@ if TYPE_CHECKING:
     from ..models.user_request_info import UserRequestInfo
 
 
-T = TypeVar("T", bound="OpsCustomerRequestLogDetail")
+T = TypeVar("T", bound="OwnerRequestLogDetail")
 
 
 @_attrs_define
-class OpsCustomerRequestLogDetail:
-    """Customer request-log detail for ops-customer members.
+class OwnerRequestLogDetail:
+    """Customer request-log detail for a service's own seller.
 
-    Sellers who are active members of the configured ops customer team may
-    inspect the gateway-transformed upstream request for their own routing
+    The seller calling their own service with their own account (a self-test)
+    may inspect the gateway-transformed upstream request for their own routing
     diagnostics. Regular customers still receive ``RequestLogDetail`` without
     this field.
 
@@ -265,7 +265,7 @@ class OpsCustomerRequestLogDetail:
 
         gateway_request = _parse_gateway_request(d.pop("gateway_request", UNSET))
 
-        ops_customer_request_log_detail = cls(
+        owner_request_log_detail = cls(
             log_id=log_id,
             event_id=event_id,
             event_timestamp=event_timestamp,
@@ -282,8 +282,8 @@ class OpsCustomerRequestLogDetail:
             gateway_request=gateway_request,
         )
 
-        ops_customer_request_log_detail.additional_properties = d
-        return ops_customer_request_log_detail
+        owner_request_log_detail.additional_properties = d
+        return owner_request_log_detail
 
     @property
     def additional_keys(self) -> list[str]:

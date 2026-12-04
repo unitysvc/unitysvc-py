@@ -10,6 +10,8 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.channel_plan_customer_access_requests_type_0_item import ChannelPlanCustomerAccessRequestsType0Item
+    from ..models.channel_plan_sizes_type_0 import ChannelPlanSizesType0
+    from ..models.channel_volume import ChannelVolume
     from ..models.secret_requirement import SecretRequirement
 
 
@@ -27,6 +29,8 @@ class ChannelPlan:
     price_description: None | str | Unset = UNSET
     price: None | str | Unset = UNSET
     currency: None | str | Unset = UNSET
+    sizes: ChannelPlanSizesType0 | None | Unset = UNSET
+    volumes: list[ChannelVolume] | None | Unset = UNSET
     requires_enrollment: bool | Unset = False
     required_secrets: list[SecretRequirement] | Unset = UNSET
     optional_secrets: list[SecretRequirement] | Unset = UNSET
@@ -38,6 +42,8 @@ class ChannelPlan:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.channel_plan_sizes_type_0 import ChannelPlanSizesType0
+
         name = self.name
 
         channel_type = self.channel_type
@@ -67,6 +73,26 @@ class ChannelPlan:
             currency = UNSET
         else:
             currency = self.currency
+
+        sizes: dict[str, Any] | None | Unset
+        if isinstance(self.sizes, Unset):
+            sizes = UNSET
+        elif isinstance(self.sizes, ChannelPlanSizesType0):
+            sizes = self.sizes.to_dict()
+        else:
+            sizes = self.sizes
+
+        volumes: list[dict[str, Any]] | None | Unset
+        if isinstance(self.volumes, Unset):
+            volumes = UNSET
+        elif isinstance(self.volumes, list):
+            volumes = []
+            for volumes_type_0_item_data in self.volumes:
+                volumes_type_0_item = volumes_type_0_item_data.to_dict()
+                volumes.append(volumes_type_0_item)
+
+        else:
+            volumes = self.volumes
 
         requires_enrollment = self.requires_enrollment
 
@@ -140,6 +166,10 @@ class ChannelPlan:
             field_dict["price"] = price
         if currency is not UNSET:
             field_dict["currency"] = currency
+        if sizes is not UNSET:
+            field_dict["sizes"] = sizes
+        if volumes is not UNSET:
+            field_dict["volumes"] = volumes
         if requires_enrollment is not UNSET:
             field_dict["requires_enrollment"] = requires_enrollment
         if required_secrets is not UNSET:
@@ -164,6 +194,8 @@ class ChannelPlan:
         from ..models.channel_plan_customer_access_requests_type_0_item import (
             ChannelPlanCustomerAccessRequestsType0Item,
         )
+        from ..models.channel_plan_sizes_type_0 import ChannelPlanSizesType0
+        from ..models.channel_volume import ChannelVolume
         from ..models.secret_requirement import SecretRequirement
 
         d = dict(src_dict)
@@ -208,6 +240,45 @@ class ChannelPlan:
             return cast(None | str | Unset, data)
 
         currency = _parse_currency(d.pop("currency", UNSET))
+
+        def _parse_sizes(data: object) -> ChannelPlanSizesType0 | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                sizes_type_0 = ChannelPlanSizesType0.from_dict(data)
+
+                return sizes_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(ChannelPlanSizesType0 | None | Unset, data)
+
+        sizes = _parse_sizes(d.pop("sizes", UNSET))
+
+        def _parse_volumes(data: object) -> list[ChannelVolume] | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                volumes_type_0 = []
+                _volumes_type_0 = data
+                for volumes_type_0_item_data in _volumes_type_0:
+                    volumes_type_0_item = ChannelVolume.from_dict(volumes_type_0_item_data)
+
+                    volumes_type_0.append(volumes_type_0_item)
+
+                return volumes_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[ChannelVolume] | None | Unset, data)
+
+        volumes = _parse_volumes(d.pop("volumes", UNSET))
 
         requires_enrollment = d.pop("requires_enrollment", UNSET)
 
@@ -308,6 +379,8 @@ class ChannelPlan:
             price_description=price_description,
             price=price,
             currency=currency,
+            sizes=sizes,
+            volumes=volumes,
             requires_enrollment=requires_enrollment,
             required_secrets=required_secrets,
             optional_secrets=optional_secrets,

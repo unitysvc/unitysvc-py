@@ -1589,7 +1589,7 @@ $ usvc enrollments cancel [OPTIONS] {enrollment_id}
 
 ## `usvc instances`
 
-A container service&#x27;s instance: start, stop, status, check, key.
+A container service&#x27;s instance: start, stop, status, check.
 
 **Usage**:
 
@@ -1607,7 +1607,6 @@ $ usvc instances [OPTIONS] COMMAND [ARGS]...
 * `start`: Start the instance (idempotent).
 * `stop`: Stop the instance (idempotent).
 * `check`: Start the instance, wait for it to come...
-* `key`: Print the instance&#x27;s application key (a...
 
 ### `usvc instances status`
 
@@ -1701,26 +1700,6 @@ $ usvc instances check [OPTIONS] {enrollment_id}
 * `--timeout <float>`: Seconds to wait for the instance to come up.  [default: 300.0]
 * `--keep`: Leave the instance running afterwards.
 * `-f, --format <str>`: Output format: table | json.  [default: table]
-* `--api-key <str>`: Customer API key (svcpass_...). Defaults to $UNITYSVC_API_KEY.  [env var: UNITYSVC_API_KEY]
-* `--base-url <str>`: Backend base URL.  [env var: UNITYSVC_API_URL; default: https://api.unitysvc.com/v1]
-* `--help`: Show this message and exit.
-
-### `usvc instances key`
-
-Print the instance&#x27;s application key (a secret) on its own line.
-
-**Usage**:
-
-```console
-$ usvc instances key [OPTIONS] {enrollment_id}
-```
-
-**Arguments**:
-
-* `enrollment_id`: Enrollment UUID.  [required]
-
-**Options**:
-
 * `--api-key <str>`: Customer API key (svcpass_...). Defaults to $UNITYSVC_API_KEY.  [env var: UNITYSVC_API_KEY]
 * `--base-url <str>`: Backend base URL.  [env var: UNITYSVC_API_URL; default: https://api.unitysvc.com/v1]
 * `--help`: Show this message and exit.

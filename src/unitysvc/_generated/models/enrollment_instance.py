@@ -23,6 +23,7 @@ from ..types import UNSET, Unset
 if TYPE_CHECKING:
     from ..models.compute_component import ComputeComponent
     from ..models.enrollment_instance_entry import EnrollmentInstanceEntry
+    from ..models.run_estimate import RunEstimate
 
 
 T = TypeVar("T", bound="EnrollmentInstance")
@@ -44,15 +45,25 @@ class EnrollmentInstance:
     reason: None | str | Unset = UNSET
     """ Machine reason when the request failed """
     fault: EnrollmentInstanceFaultType0 | None | Unset = UNSET
-    """ When the request failed, whose problem it is: the platform's (the cluster could not apply it) or the
-    service's (a bad image or manifest, never ready). Null when it did not fail. """
+    """ When the request failed, whose problem it is: the platform's (the cluster could not apply it, or had no
+    capacity for it) or the service's (a bad image or manifest, never ready). Null when it did not fail. """
+    message: None | str | Unset = UNSET
+    """ What the platform owes an explanation for, in words for the customer: a start waiting for cluster capacity,
+    or failed for lack of it and when it is retried automatically. Null when status and reason say enough. """
     components: list[ComputeComponent] | None | Unset = UNSET
     """ Latest view of the pods, when the agent has reported them """
     started_at: datetime.datetime | None | Unset = UNSET
     finished_at: datetime.datetime | None | Unset = UNSET
+    run_started_at: datetime.datetime | None | Unset = UNSET
+    """ When the current run became ready, where billing starts; null when the instance is not running or was never
+    ready """
+    run_estimate: None | RunEstimate | Unset = UNSET
+    """ What the current run has cost so far; null when it is not running """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.run_estimate import RunEstimate
+
         enrollment_id = str(self.enrollment_id)
 
         requested_action: str = self.requested_action
@@ -79,6 +90,12 @@ class EnrollmentInstance:
             fault = self.fault
         else:
             fault = self.fault
+
+        message: None | str | Unset
+        if isinstance(self.message, Unset):
+            message = UNSET
+        else:
+            message = self.message
 
         components: list[dict[str, Any]] | None | Unset
         if isinstance(self.components, Unset):
@@ -108,6 +125,22 @@ class EnrollmentInstance:
         else:
             finished_at = self.finished_at
 
+        run_started_at: None | str | Unset
+        if isinstance(self.run_started_at, Unset):
+            run_started_at = UNSET
+        elif isinstance(self.run_started_at, datetime.datetime):
+            run_started_at = self.run_started_at.isoformat()
+        else:
+            run_started_at = self.run_started_at
+
+        run_estimate: dict[str, Any] | None | Unset
+        if isinstance(self.run_estimate, Unset):
+            run_estimate = UNSET
+        elif isinstance(self.run_estimate, RunEstimate):
+            run_estimate = self.run_estimate.to_dict()
+        else:
+            run_estimate = self.run_estimate
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -123,12 +156,18 @@ class EnrollmentInstance:
             field_dict["reason"] = reason
         if fault is not UNSET:
             field_dict["fault"] = fault
+        if message is not UNSET:
+            field_dict["message"] = message
         if components is not UNSET:
             field_dict["components"] = components
         if started_at is not UNSET:
             field_dict["started_at"] = started_at
         if finished_at is not UNSET:
             field_dict["finished_at"] = finished_at
+        if run_started_at is not UNSET:
+            field_dict["run_started_at"] = run_started_at
+        if run_estimate is not UNSET:
+            field_dict["run_estimate"] = run_estimate
 
         return field_dict
 
@@ -136,6 +175,7 @@ class EnrollmentInstance:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.compute_component import ComputeComponent
         from ..models.enrollment_instance_entry import EnrollmentInstanceEntry
+        from ..models.run_estimate import RunEstimate
 
         d = dict(src_dict)
         enrollment_id = UUID(d.pop("enrollment_id"))
@@ -178,6 +218,15 @@ class EnrollmentInstance:
             return cast(EnrollmentInstanceFaultType0 | None | Unset, data)
 
         fault = _parse_fault(d.pop("fault", UNSET))
+
+        def _parse_message(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        message = _parse_message(d.pop("message", UNSET))
 
         def _parse_components(data: object) -> list[ComputeComponent] | None | Unset:
             if data is None:
@@ -235,6 +284,40 @@ class EnrollmentInstance:
 
         finished_at = _parse_finished_at(d.pop("finished_at", UNSET))
 
+        def _parse_run_started_at(data: object) -> datetime.datetime | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                run_started_at_type_0 = isoparse(data)
+
+                return run_started_at_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.datetime | None | Unset, data)
+
+        run_started_at = _parse_run_started_at(d.pop("run_started_at", UNSET))
+
+        def _parse_run_estimate(data: object) -> None | RunEstimate | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                run_estimate_type_0 = RunEstimate.from_dict(data)
+
+                return run_estimate_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | RunEstimate | Unset, data)
+
+        run_estimate = _parse_run_estimate(d.pop("run_estimate", UNSET))
+
         enrollment_instance = cls(
             enrollment_id=enrollment_id,
             requested_action=requested_action,
@@ -243,9 +326,12 @@ class EnrollmentInstance:
             entries=entries,
             reason=reason,
             fault=fault,
+            message=message,
             components=components,
             started_at=started_at,
             finished_at=finished_at,
+            run_started_at=run_started_at,
+            run_estimate=run_estimate,
         )
 
         enrollment_instance.additional_properties = d

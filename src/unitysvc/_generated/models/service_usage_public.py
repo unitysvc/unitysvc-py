@@ -31,6 +31,9 @@ class ServiceUsagePublic:
     channel: str | Unset = ""
     """ Upstream access channel used """
     usage_metrics: UsageMetrics | Unset = UNSET
+    description: str | Unset = ""
+    """ The row's wording as the statement prints it: 'Service usage - N requests', or 'Compute runtime, N minutes'
+    for a container run """
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -52,6 +55,8 @@ class ServiceUsagePublic:
         if not isinstance(self.usage_metrics, Unset):
             usage_metrics = self.usage_metrics.to_dict()
 
+        description = self.description
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -68,6 +73,8 @@ class ServiceUsagePublic:
             field_dict["channel"] = channel
         if usage_metrics is not UNSET:
             field_dict["usage_metrics"] = usage_metrics
+        if description is not UNSET:
+            field_dict["description"] = description
 
         return field_dict
 
@@ -97,6 +104,8 @@ class ServiceUsagePublic:
         else:
             usage_metrics = UsageMetrics.from_dict(_usage_metrics)
 
+        description = d.pop("description", UNSET)
+
         service_usage_public = cls(
             service_id=service_id,
             service_name=service_name,
@@ -106,6 +115,7 @@ class ServiceUsagePublic:
             customer_charge=customer_charge,
             channel=channel,
             usage_metrics=usage_metrics,
+            description=description,
         )
 
         service_usage_public.additional_properties = d
