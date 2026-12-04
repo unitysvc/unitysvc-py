@@ -23,7 +23,7 @@ from ._http import LowLevelClient, unwrap
 T = TypeVar("T")
 
 if TYPE_CHECKING:
-    from ._generated.models.ops_customer_request_log_detail import OpsCustomerRequestLogDetail
+    from ._generated.models.owner_request_log_detail import OwnerRequestLogDetail
     from ._generated.models.request_log_detail import RequestLogDetail
     from ._generated.models.request_log_list_response import RequestLogListResponse
 
@@ -91,7 +91,7 @@ class RequestLogs:
             )
         )
 
-    def get(self, log_id: UUID | str) -> OpsCustomerRequestLogDetail | RequestLogDetail:
+    def get(self, log_id: UUID | str) -> OwnerRequestLogDetail | RequestLogDetail:
         """Get full detail of a single request log row.
 
         Includes request and response bodies (subject to the

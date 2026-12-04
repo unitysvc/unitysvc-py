@@ -4501,86 +4501,6 @@
         }
       }
     },
-    "/enrollments/{enrollment_id}/instance/credentials": {
-      "get": {
-        "tags": [
-          "customer",
-          "instances"
-        ],
-        "summary": "Get Enrollment Instance Credentials",
-        "description": "The instance's application key, for the enrollment's owner.\n\nKept apart from the state read so the state can be logged and shown freely. Never cached; never logged.",
-        "operationId": "get_enrollment_instance_credentials",
-        "parameters": [
-          {
-            "name": "enrollment_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Enrollment Id"
-            }
-          },
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          },
-          {
-            "name": "x-role-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Role-Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EnrollmentInstanceCredentials"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The enrollment, or its instance, does not exist"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/recurrent-requests/": {
       "post": {
         "tags": [
@@ -5462,7 +5382,7 @@
                       "$ref": "#/components/schemas/RequestLogDetail"
                     },
                     {
-                      "$ref": "#/components/schemas/OpsCustomerRequestLogDetail"
+                      "$ref": "#/components/schemas/OwnerRequestLogDetail"
                     }
                   ],
                   "title": "Response Customer-Get Request Log"
@@ -10869,6 +10789,34 @@
             ],
             "title": "Currency"
           },
+          "sizes": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sizes"
+          },
+          "volumes": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ChannelVolume"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volumes"
+          },
           "requires_enrollment": {
             "type": "boolean",
             "title": "Requires Enrollment",
@@ -10955,6 +10903,35 @@
         ],
         "title": "ChannelPlan",
         "description": "How one upstream channel of a service can be accessed (generic)."
+      },
+      "ChannelVolume": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "store": {
+            "type": "string",
+            "title": "Store"
+          },
+          "folder": {
+            "type": "string",
+            "title": "Folder"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode",
+            "default": "rw"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "store",
+          "folder"
+        ],
+        "title": "ChannelVolume",
+        "description": "A directory a container channel keeps when the instance stops (#3098)."
       },
       "ComputeComponent": {
         "properties": {
@@ -11929,7 +11906,19 @@
               }
             ],
             "title": "Fault",
-            "description": "When the request failed, whose problem it is: the platform's (the cluster could not apply it) or the service's (a bad image or manifest, never ready). Null when it did not fail."
+            "description": "When the request failed, whose problem it is: the platform's (the cluster could not apply it, or had no capacity for it) or the service's (a bad image or manifest, never ready). Null when it did not fail."
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "What the platform owes an explanation for, in words for the customer: a start waiting for cluster capacity, or failed for lack of it and when it is retried automatically. Null when status and reason say enough."
           },
           "components": {
             "anyOf": [
@@ -11976,6 +11965,30 @@
               }
             ],
             "title": "Finished At"
+          },
+          "run_started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Started At",
+            "description": "When the current run became ready, where billing starts; null when the instance is not running or was never ready"
+          },
+          "run_estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the current run has cost so far; null when it is not running"
           }
         },
         "type": "object",
@@ -11988,20 +12001,6 @@
         ],
         "title": "EnrollmentInstance",
         "description": "The instance of an enrollment: the request, how far it has got, and the pods."
-      },
-      "EnrollmentInstanceCredentials": {
-        "properties": {
-          "key": {
-            "type": "string",
-            "title": "Key"
-          }
-        },
-        "type": "object",
-        "required": [
-          "key"
-        ],
-        "title": "EnrollmentInstanceCredentials",
-        "description": "The instance's application key (the value of ``UNITYSVC_INSTANCE_API_KEY`` inside it)."
       },
       "EnrollmentInstanceEntry": {
         "properties": {
@@ -12527,7 +12526,7 @@
         "title": "MsgTypeEnum",
         "description": "The msg envelope's ``type`` (notification-services.md \u00a74)."
       },
-      "OpsCustomerRequestLogDetail": {
+      "OwnerRequestLogDetail": {
         "properties": {
           "log_id": {
             "type": "string",
@@ -12640,8 +12639,8 @@
           "user_id",
           "user_request"
         ],
-        "title": "OpsCustomerRequestLogDetail",
-        "description": "Customer request-log detail for ops-customer members.\n\nSellers who are active members of the configured ops customer team may\ninspect the gateway-transformed upstream request for their own routing\ndiagnostics. Regular customers still receive ``RequestLogDetail`` without\nthis field."
+        "title": "OwnerRequestLogDetail",
+        "description": "Customer request-log detail for a service's own seller.\n\nThe seller calling their own service with their own account (a self-test)\nmay inspect the gateway-transformed upstream request for their own routing\ndiagnostics. Regular customers still receive ``RequestLogDetail`` without\nthis field."
       },
       "ParameterRequirement": {
         "properties": {
@@ -14028,7 +14027,7 @@
           "message"
         ],
         "title": "RoomCommandOutcome",
-        "description": "What a ``!`` first line did (#2904). The line and its answer are\nprivate to the sender for every outcome, including malformed or unknown\ncommands. A syntax error may include an AI suggestion to copy and run;\nsuggestions are never executed automatically."
+        "description": "What a ``!`` first line did (#2904). The line is private to the sender,\nand so is the answer, except the confirmation of a ``!credit`` or\n``!refund``, which the whole room sees. A syntax error may include an AI\nsuggestion to copy and run; suggestions are never executed automatically."
       },
       "RoomConnectorCreate": {
         "properties": {
@@ -14824,6 +14823,17 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "handle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handle"
           },
           "role": {
             "type": "string",
@@ -16133,6 +16143,33 @@
         "title": "RoutingEndpointPlan",
         "description": "A platform routing endpoint this service is *also* reachable through (#1692).\n\nA service in a routable platform group is callable at ``/g/<name>`` \u2014 a fact\nthe service page could not otherwise learn. The contract is deliberately\nnarrow: **the groups this service is in**, expressed as the URL that\naddresses them. It is not a\n\"callable endpoints\" list, and it makes no claim about the *kind* of group \u2014\n``base_url`` is the only signal, which is all a caller acts on.\n\nEvery field here is frozen into the public OpenAPI schema, so the plan\ncarries the three a consumer cannot derive locally and nothing else. The\ngroup's internal taxonomy (``group_type``, namespace) and its presentation\n(``display_name``) stay server-side. Entries are platform-owned and\nidentical for every caller, which is what keeps the plan ``public``-cacheable;\ncustomer-owned routing objects get a separate, caller-scoped endpoint (#1692\nPart 2)."
       },
+      "RunEstimate": {
+        "properties": {
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes",
+            "description": "Whole minutes since the run became ready, rounded up"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Amount",
+            "description": "The run's minutes priced with the bundle pinned when it started. An upper bound under a graduated price: the statement prices the period total."
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          }
+        },
+        "type": "object",
+        "required": [
+          "minutes",
+          "amount",
+          "currency"
+        ],
+        "title": "RunEstimate",
+        "description": "What the current run has cost so far (unitysvc/unitysvc#3026), priced server-side."
+      },
       "SanitizedErrorInfo": {
         "properties": {
           "category": {
@@ -17016,7 +17053,7 @@
           "name"
         ],
         "title": "ServiceDetail",
-        "description": "Full customer-facing service details.\n\nIntentionally narrow:\n\n- Omits seller-internal fields (``seller_id``, ``routing_vars``,\n  ``payout_price``, ``ops_subscription_id``, ``ops_customer_id``)\n  and draft-only fields (``pending_revision_id``).\n- Omits review stats (``review_count``, ``average_rating``) and\n  logo URLs (``provider_logo``, ``offering_logo``,\n  ``seller_logo``); those belong to the marketing/dashboard\n  surface, not the SDK.\n- Omits ``summary`` as marketing copy not used for dispatch."
+        "description": "Full customer-facing service details.\n\nIntentionally narrow:\n\n- Omits seller-internal fields (``seller_id``, ``routing_vars``,\n  ``payout_price``)\n  and draft-only fields (``pending_revision_id``).\n- Omits review stats (``review_count``, ``average_rating``) and\n  logo URLs (``provider_logo``, ``offering_logo``,\n  ``seller_logo``); those belong to the marketing/dashboard\n  surface, not the SDK.\n- Omits ``summary`` as marketing copy not used for dispatch."
       },
       "ServiceDocumentDetail": {
         "properties": {
@@ -17332,6 +17369,12 @@
             "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Customer Charge",
             "description": "Cost for this service this cycle"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "The row's wording as the statement prints it: 'Service usage - N requests', or 'Compute runtime, N minutes' for a container run",
+            "default": ""
           }
         },
         "type": "object",

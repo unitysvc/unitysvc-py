@@ -13,12 +13,11 @@ from .instances import INSTANCE_FINISHED, _poll_seconds
 
 if TYPE_CHECKING:
     from ._generated.models.enrollment_instance import EnrollmentInstance
-    from ._generated.models.enrollment_instance_credentials import EnrollmentInstanceCredentials
     from .aclient import AsyncClient
 
 
 class AsyncInstance:
-    """The instance of one enrollment: ``start`` / ``stop`` / ``get`` / ``wait`` / ``credentials``."""
+    """The instance of one enrollment: ``start`` / ``stop`` / ``get`` / ``wait``."""
 
     def __init__(self, client: LowLevelClient, enrollment_id: str | UUID, *, parent: AsyncClient | None = None) -> None:
         self._client = client
@@ -58,17 +57,6 @@ class AsyncInstance:
         from ._generated.api.customer import stop_enrollment_instance
 
         return unwrap(await stop_enrollment_instance.asyncio_detailed(self.enrollment_id, client=self._client))
-
-    async def credentials(self) -> EnrollmentInstanceCredentials:
-        """The instance's application key (``.key``), for calling its entries.
-
-        Never part of :meth:`get`; treat it as a secret.
-        """
-        from ._generated.api.customer import get_enrollment_instance_credentials
-
-        return unwrap(
-            await get_enrollment_instance_credentials.asyncio_detailed(self.enrollment_id, client=self._client)
-        )
 
     async def wait(self, *, timeout: float = 300.0, request: EnrollmentInstance | None = None) -> EnrollmentInstance:
         """Wait until the current request has finished and return the instance.

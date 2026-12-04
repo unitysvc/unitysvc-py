@@ -325,13 +325,12 @@ state = instance.wait(timeout=300)              # returns on "succeeded" or "fai
 if state.status == "failed":
     print(state.reason, state.fault)            # fault: "platform" or "seller"
 else:
-    key = instance.credentials().key
     print([e.url for e in state.entries])
 instance.stop()
 ```
 
 `instance.get(wait=30)` reads the state, holding up to `wait` seconds for the
-current request to finish. The key is never part of the state. A management
+current request to finish. A management
 API key needs the `api:*` scope. `AsyncClient.instance(id)` has the same
 methods as coroutines.
 

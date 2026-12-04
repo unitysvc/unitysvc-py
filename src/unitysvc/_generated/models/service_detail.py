@@ -24,7 +24,7 @@ class ServiceDetail:
     Intentionally narrow:
 
     - Omits seller-internal fields (``seller_id``, ``routing_vars``,
-      ``payout_price``, ``ops_subscription_id``, ``ops_customer_id``)
+      ``payout_price``)
       and draft-only fields (``pending_revision_id``).
     - Omits review stats (``review_count``, ``average_rating``) and
       logo URLs (``provider_logo``, ``offering_logo``,

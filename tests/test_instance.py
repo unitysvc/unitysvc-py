@@ -48,8 +48,6 @@ class _Server:
     def __call__(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
         path = request.url.path
-        if path.endswith("/credentials"):
-            return httpx.Response(200, json={"key": "k-123"})
         if request.method == "POST":
             action = "stop" if path.endswith("/stop") else "start"
             return httpx.Response(202, json=_state("pending", action=action))
@@ -94,10 +92,6 @@ def test_get_sends_wait_and_parses_fault_and_entries() -> None:
     assert server.requests[0].url.params["wait"] == "30"
     assert state.status == "failed" and state.fault == "platform" and state.reason == "apply_error"
     assert state.entries[0].url == "https://abcd.x"
-
-
-def test_credentials_returns_the_key() -> None:
-    assert _client(_Server([_state()])).instance(ENROLLMENT).credentials().key == "k-123"
 
 
 def test_wait_polls_until_finished() -> None:
@@ -150,7 +144,6 @@ async def test_async_facade() -> None:
     assert started.status == "pending"
     state = await client.instance(ENROLLMENT).wait(timeout=30)
     assert state.status == "succeeded"
-    assert (await client.instance(ENROLLMENT).credentials()).key == "k-123"
 
 
 # --- CLI -----------------------------------------------------------------
@@ -226,12 +219,6 @@ def test_status_json_and_exit_code(cli) -> None:
     result = _run("status", ENROLLMENT, "--format", "json")
     assert result.exit_code == 75
     assert json.loads(result.output)["fault"] == "platform"
-
-
-def test_key_prints_only_the_key(cli) -> None:
-    cli(_Server([_state()]))
-    result = _run("key", ENROLLMENT)
-    assert result.exit_code == 0 and result.output.strip() == "k-123"
 
 
 def test_start_wait_exits_like_check(cli) -> None:

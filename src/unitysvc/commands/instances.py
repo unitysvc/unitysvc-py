@@ -7,7 +7,6 @@ instance has the same id) and needs an API key with the ``api:*`` scope:
 - ``usvc instances stop ENROLLMENT_ID``    — ask for it to stop
 - ``usvc instances status ENROLLMENT_ID``  — the request, its status and the pods
 - ``usvc instances check ENROLLMENT_ID``   — start, wait until up, then stop: a connectivity check
-- ``usvc instances key ENROLLMENT_ID``     — the instance's application key (a secret)
 """
 
 from __future__ import annotations
@@ -31,7 +30,7 @@ from ._helpers import (
 console = Console()
 
 app = typer.Typer(
-    help="A container service's instance: start, stop, status, check, key.",
+    help="A container service's instance: start, stop, status, check.",
 )
 
 # ``check`` exit codes: 0 the instance is up, 1 it failed on the service's side (or something else
@@ -199,18 +198,3 @@ def instance_check(
     state = run_async(_impl(), error_prefix="Instance check failed")
     _print_instance(state, output_format)
     raise typer.Exit(code=_exit_for(state))
-
-
-@app.command("key")
-def instance_key(
-    enrollment_id: str = typer.Argument(..., help="Enrollment UUID."),
-    api_key: str | None = api_key_option(),
-    base_url: str = base_url_option(),
-) -> None:
-    """Print the instance's application key (a secret) on its own line."""
-
-    async def _impl() -> str:
-        async with async_client(api_key, base_url) as client:
-            return (await client.instance(enrollment_id).credentials()).key
-
-    typer.echo(run_async(_impl(), error_prefix="Failed to read the instance key"))

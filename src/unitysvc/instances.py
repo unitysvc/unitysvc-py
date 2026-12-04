@@ -10,7 +10,6 @@ you call a method::
     instance.start()
     state = instance.wait(timeout=300)     # "succeeded" or "failed"
     if state.status == "succeeded":
-        key = instance.credentials().key
         print(state.entries[0].url)
     instance.stop()
 
@@ -27,7 +26,6 @@ from .exceptions import InstanceSuperseded
 
 if TYPE_CHECKING:
     from ._generated.models.enrollment_instance import EnrollmentInstance
-    from ._generated.models.enrollment_instance_credentials import EnrollmentInstanceCredentials
     from .client import Client
 
 # Statuses at which a start or stop request has finished.
@@ -50,7 +48,7 @@ def _poll_seconds(client: LowLevelClient, remaining: float) -> int:
 
 
 class Instance:
-    """The instance of one enrollment: ``start`` / ``stop`` / ``get`` / ``wait`` / ``credentials``."""
+    """The instance of one enrollment: ``start`` / ``stop`` / ``get`` / ``wait``."""
 
     def __init__(self, client: LowLevelClient, enrollment_id: str | UUID, *, parent: Client | None = None) -> None:
         self._client = client
@@ -88,15 +86,6 @@ class Instance:
         from ._generated.api.customer import stop_enrollment_instance
 
         return unwrap(stop_enrollment_instance.sync_detailed(self.enrollment_id, client=self._client))
-
-    def credentials(self) -> EnrollmentInstanceCredentials:
-        """The instance's application key (``.key``), for calling its entries.
-
-        Never part of :meth:`get`; treat it as a secret.
-        """
-        from ._generated.api.customer import get_enrollment_instance_credentials
-
-        return unwrap(get_enrollment_instance_credentials.sync_detailed(self.enrollment_id, client=self._client))
 
     def wait(self, *, timeout: float = 300.0, request: EnrollmentInstance | None = None) -> EnrollmentInstance:
         """Wait until the current request has finished and return the instance.
